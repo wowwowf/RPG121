@@ -1,0 +1,13 @@
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using System.Linq;
+public static class HdrpRouteGroundFinish{
+ const string R="Assets/_Project/HDRP/";const string F="Assets/_Project/Scenes/Maps/NorthGateFinal/forest_ground_04";
+ static float Smooth(float lo,float hi,float x)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(lo,hi,x));
+ public static void Run(){EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/NorthGateSanctum/NorthGate_Sanctum.unity");var t=Terrain.activeTerrain;var d=t.terrainData;var l=d.terrainLayers;if(l.Length!=8)throw new System.Exception("Expected 8 terrain layers");
+ var path=R+"Route gravel soil scanned.terrainlayer";var soil=AssetDatabase.LoadAssetAtPath<TerrainLayer>(path);if(!soil){soil=Object.Instantiate(l[1]);soil.name="Route gravel soil scanned";AssetDatabase.CreateAsset(soil,path);}soil.diffuseTexture=AssetDatabase.LoadAssetAtPath<Texture2D>(F+"_diff.jpg");soil.normalMapTexture=AssetDatabase.LoadAssetAtPath<Texture2D>(F+"_nor_gl.jpg");soil.tileSize=new Vector2(2.6f,2.6f);soil.normalScale=1.13f;soil.smoothness=.19f;soil.metallic=0;soil.diffuseRemapMax=new Vector4(.88f,.87f,.84f,1);soil.maskMapTexture=AssetDatabase.LoadAssetAtPath<Texture2D>(R+"Textures/North wet soil explicit mask.png");soil.maskMapRemapMin=Vector4.zero;soil.maskMapRemapMax=Vector4.one;EditorUtility.SetDirty(soil);
+ int w=d.alphamapWidth,h=d.alphamapHeight;var a=d.GetAlphamaps(0,0,w,h);l[1]=soil;d.terrainLayers=l;int south=0,north=0;
+ for(int yy=0;yy<h;yy++)for(int xx=0;xx<w;xx++){float x=xx/(float)(w-1)*d.size.x+t.transform.position.x,z=yy/(float)(h-1)*d.size.z+t.transform.position.z;bool s=z>=8&&z<102,n=z>=136&&z<=213;if(!s&&!n)continue;float mid=s?128+Mathf.Sin((z-100)*.065f)*3.2f:Mathf.Lerp(128,129,Smooth(181,190,z));float dist=Mathf.Abs(x-mid);float noise=Mathf.PerlinNoise(x*.59f,z*.59f);float edge=1-Smooth(s?2.0f:1.8f,s?4.2f:5.3f,dist+(noise-.5f)*.6f);float taper=s?Smooth(8,15,z)*(1-Smooth(94,102,z)):Smooth(136,140,z)*(1-Smooth(208,213,z));float k=edge*taper*(s?.89f:.86f);if(k<.01f)continue;for(int i=0;i<8;i++)a[yy,xx,i]*=1-k;if(s){float leaf=.08f+.20f*Smooth(.9f,3.5f,dist)+.15f*noise;float gravel=.08f+.20f*noise;float grass=.035f*Smooth(1.8f,3.5f,dist);a[yy,xx,1]+=k*(1-leaf-gravel-grass);a[yy,xx,3]+=k*leaf;a[yy,xx,4]+=k*gravel;a[yy,xx,0]+=k*grass;south++;}else{float moss=.08f+.25f*Smooth(1.0f,4.7f,dist)+.13f*noise;float rock=.27f+.31f*noise;float earth=1-rock-moss;a[yy,xx,5]+=k*earth;a[yy,xx,6]+=k*moss;a[yy,xx,7]+=k*rock;north++;}}
+ d.SetAlphamaps(0,0,a);t.Flush();EditorUtility.SetDirty(d);AssetDatabase.SaveAssets();Debug.Log($"ROUTE GROUND FINISH true scanned soil: south {south}, north {north} texture pixels; no geometry change");EditorApplication.Exit(0);}
+}

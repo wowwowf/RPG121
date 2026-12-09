@@ -1,0 +1,42 @@
+{
+  "skills": [
+    {
+      "id": "heavy_strike",
+      "name": "重击",
+      "unlockLevel": 1,
+      "mpCost": 3,
+      "effects": [ { "kind": "damage", "power": 1.5, "hits": 1 } ]
+    },
+    {
+      "id": "heal",
+      "name": "治疗",
+      "unlockLevel": 1,
+      "mpCost": 4,
+      "effects": [ { "kind": "heal", "value": 8 } ]
+    },
+    {
+      "id": "drain",
+      "name": "吸血斩",
+      "unlockLevel": 2,
+      "mpCost": 6,
+      "effects": [
+        { "kind": "damage", "power": 1.2, "hits": 1 },
+        { "kind": "heal", "value": 5 }
+      ]
+    },
+    {
+      "id": "double_slash",
+      "name": "连斩",
+      "unlockLevel": 3,
+      "mpCost": 7,
+      "effects": [ { "kind": "damage", "power": 0.9, "hits": 2 } ]
+    },
+    {
+      "id": "all_in",
+      "name": "全力一击",
+      "unlockLevel": 5,
+      "mpCost": 10,
+      "effects": [ { "kind": "damage", "power": 2.5, "hits": 1 } ]
+    }
+  ]
+}

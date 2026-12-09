@@ -1,0 +1,7 @@
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using System.IO;
+public static class HdrpNorthGroundRoughness{
+ public static void Run(){EditorSceneManager.OpenScene("Assets/_Project/Scenes/Maps/NorthGateSanctum/NorthGate_Sanctum.unity");foreach(var layer in Terrain.activeTerrain.terrainData.terrainLayers){if(!layer.name.StartsWith("North "))continue;float s=layer.name.Contains("stone")?.28f:layer.name.Contains("soil")?.19f:.12f;var tex=new Texture2D(256,256,TextureFormat.RGBA32,false,true);var col=new Color32[256*256];for(int y=0;y<256;y++)for(int x=0;x<256;x++){float n=Mathf.PerlinNoise(x*.09f,y*.09f);col[y*256+x]=new Color32(0,255,128,(byte)Mathf.RoundToInt(Mathf.Clamp01(s+(n-.5f)*.12f)*255));}tex.SetPixels32(col);tex.Apply();var path="Assets/_Project/HDRP/Textures/"+layer.name+" explicit mask.png";File.WriteAllBytes(path,tex.EncodeToPNG());Object.DestroyImmediate(tex);AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);var imp=(TextureImporter)AssetImporter.GetAtPath(path);imp.sRGBTexture=false;imp.alphaSource=TextureImporterAlphaSource.FromInput;imp.alphaIsTransparency=false;imp.textureCompression=TextureImporterCompression.Uncompressed;imp.SaveAndReimport();layer.maskMapTexture=AssetDatabase.LoadAssetAtPath<Texture2D>(path);layer.maskMapRemapMin=Vector4.zero;layer.maskMapRemapMax=Vector4.one;layer.smoothness=s;EditorUtility.SetDirty(layer);Debug.Log("NORTH GROUND MASK "+layer.name+" smoothness="+s);}AssetDatabase.SaveAssets();EditorApplication.Exit(0);}
+}

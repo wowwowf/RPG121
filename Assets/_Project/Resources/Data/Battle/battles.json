@@ -1,0 +1,24 @@
+{
+  "battles": [
+    {
+      "id": "field_guard",
+      "name": "守林人",
+      "player": { "hp": 20, "atk": 6, "def": 2, "potions": 1 },
+      "enemy": { "hp": 18, "atk": 5, "def": 1 },
+      "enemyPattern": ["attack", "attack", "defend"],
+      "potionHeal": 8,
+      "winFlag": "beat_guard",
+      "modelKey": "char_guard"
+    },
+    {
+      "id": "boss",
+      "name": "【占位】Boss 名",
+      "player": { "hp": 24, "atk": 7, "def": 3, "potions": 1 },
+      "enemy": { "hp": 34, "atk": 8, "def": 2 },
+      "enemyPattern": ["attack", "defend", "attack", "attack"],
+      "potionHeal": 10,
+      "winFlag": "beat_boss",
+      "modelKey": "char_boss"
+    }
+  ]
+}

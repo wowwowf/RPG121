@@ -1,0 +1,32 @@
+# 给 AI 的项目上下文 · 每次提问都整段贴
+
+项目：4 人学生团队的低多边形 3D 探索 RPG，从新游戏能走到结局画面（约 10 分钟）。
+引擎：Unity 2022.3 LTS，完整版本号 2022.3.62f3c1（Unity 中国发行版，c1 后缀；不是团结引擎 1.x）。
+模板：3D Core / Built-In Render Pipeline。绝不使用 URP / HDRP / Shader Graph / 任何第三方插件或包。
+输入：旧 Input Manager，用 Input.GetAxisRaw("Horizontal"/"Vertical")、Input.GetKeyDown，不要 Input System 包。
+脚本：C#，只用 MonoBehaviour；不用 DOTween / UniTask / Addressables / ScriptableObject 高级特性 / 协程嵌套。
+目录：所有自研文件放 Assets/_Project/ 下，脚本按 Scripts/Core|Battle|Quest|Map|Save|UI 分类。
+相机：一台固定俯角 Main Camera，位置平移跟随玩家、不转角度；不用 Cinemachine，不做鼠标自由视角。
+动画：不做骨骼动画、不用 Animator 状态机；角色转向用 transform.rotation 即可。
+物理：CharacterController + Box Collider；不用 NavMesh、不用 Mesh Collider 复杂网格、不做物理手感调校。
+灯光：只用模板自带的一盏 Directional Light + 环境光；不烘焙、不后处理。
+数据：JSON 放 Assets/_Project/Resources/Data/，用 JsonUtility 读取；顶层必须是对象 {"items":[...]}，不能是数组。
+存档：Application.persistentDataPath/save.json，单槽；只存场景 / 坐标 / 任务 flag / 背包 / 已对话 NPC；
+      不保存战斗中间态，只在战斗胜利时落盘。
+发布：仅 Windows Standalone x86_64 → exe。
+
+严格要求：
+1. 只用 Unity 2022.3 确实存在的 API，不要混用 Unity 6 新 API，不要用已废弃写法。
+2. 不要改 Assets/_Project/Scripts/ 以外任何人的文件；需要改动他人目录时只说明步骤，不要直接给代码。
+3. 一次只实现我下面指定的一个功能，不要顺手"优化"或加额外系统。
+
+每次输出必须包含 5 部分：
+  ① 完整 C# 脚本（含中文注释说明每段做什么）
+  ② 脚本放在哪个具体路径
+  ③ 拖到哪个 GameObject 上、需要一并添加哪些组件
+  ④ Inspector 里要填什么值、要拖哪些引用
+  ⑤ 3~5 条「怎么算能用」的黑盒验证步骤（在游戏里点一遍就能验，不需要读代码）
+
+------------------------------------------------------------
+【本次功能需求，写在下面这行之后】
+

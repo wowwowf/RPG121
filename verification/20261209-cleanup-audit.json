@@ -1,0 +1,56 @@
+{
+  "FreeBefore": 32865361920,
+  "FreeAfter": 37471055872,
+  "Removed": [
+    {
+      "Path": "C:\\Users\\28394\\Documents\\Codex\\GiteeReady-20261207\\Library",
+      "Bytes": 1061998160.0,
+      "Reason": "Regenerable Unity cache or obsolete generated benchmark executable (raw result retained)"
+    },
+    {
+      "Path": "C:\\Users\\28394\\Documents\\Codex\\rpg-3d-project\\Library",
+      "Bytes": 236428443.0,
+      "Reason": "Regenerable Unity cache or obsolete generated benchmark executable (raw result retained)"
+    },
+    {
+      "Path": "C:\\Users\\28394\\Documents\\Codex\\2026-12-03\\referenced-chatgpt-conversation-this-is-an\\work\\GiteeCheckpoint-20261207\\Library",
+      "Bytes": 829307658.0,
+      "Reason": "Regenerable Unity cache or obsolete generated benchmark executable (raw result retained)"
+    },
+    {
+      "Path": "C:\\Users\\28394\\Documents\\Codex\\Unity6HDRP-20261207\\Library\\Bee",
+      "Bytes": 304972324.0,
+      "Reason": "Regenerable Unity cache or obsolete generated benchmark executable (raw result retained)"
+    },
+    {
+      "Path": "C:\\Users\\28394\\Documents\\Codex\\Unity6HDRP-20261207\\Library\\PlayerDataCache",
+      "Bytes": 791875056.0,
+      "Reason": "Regenerable Unity cache or obsolete generated benchmark executable (raw result retained)"
+    },
+    {
+      "Path": "C:\\Users\\28394\\Documents\\Codex\\Unity6HDRP-20261207\\Library\\BurstCache",
+      "Bytes": 160144031.0,
+      "Reason": "Regenerable Unity cache or obsolete generated benchmark executable (raw result retained)"
+    },
+    {
+      "Path": "C:\\Users\\28394\\Documents\\Codex\\Unity6HDRP-20261207\\Library\\Search",
+      "Bytes": 190303568.0,
+      "Reason": "Regenerable Unity cache or obsolete generated benchmark executable (raw result retained)"
+    },
+    {
+      "Path": "C:\\Users\\28394\\Documents\\Codex\\Unity6HDRP-20261207\\Library\\ShaderCache",
+      "Bytes": 46242332.0,
+      "Reason": "Regenerable Unity cache or obsolete generated benchmark executable (raw result retained)"
+    },
+    {
+      "Path": "C:\\Users\\28394\\Documents\\Codex\\Unity6HDRP-20261207\\Library\\BuildPlayerData",
+      "Bytes": 3628821.0,
+      "Reason": "Regenerable Unity cache or obsolete generated benchmark executable (raw result retained)"
+    },
+    {
+      "Path": "C:\\Users\\28394\\Documents\\Codex\\Unity6HDRP-20261207\\verification\\ForestBuild",
+      "Bytes": 890143614.0,
+      "Reason": "Regenerable Unity cache or obsolete generated benchmark executable (raw result retained)"
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "dialogues": [
+    {
+      "id": "elder",
+      "speaker": "村长",
+      "lines": [
+        "【占位】年轻人，你终于来了。",
+        "【占位】去北边的野地看看，那儿最近不太平。"
+      ],
+      "choices": [
+        {
+          "text": "我去看看",
+          "setFlag": "accepted_main",
+          "nextId": ""
+        },
+        {
+          "text": "再想想",
+          "setFlag": "",
+          "nextId": ""
+        }
+      ]
+    },
+    {
+      "id": "merchant",
+      "speaker": "商人",
+      "lines": [
+        "【占位】路上小心，药只带得了一瓶。"
+      ],
+      "choices": []
+    },
+    {
+      "id": "kid",
+      "speaker": "小孩",
+      "lines": [
+        "【占位】那些字会动，你看见了吗？"
+      ],
+      "choices": [
+        {
+          "text": "看见了",
+          "setFlag": "noticed_words",
+          "nextId": ""
+        }
+      ]
+    }
+  ]
+}

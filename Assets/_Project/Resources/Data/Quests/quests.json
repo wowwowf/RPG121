@@ -1,0 +1,29 @@
+{
+  "quests": [
+    {
+      "id": "q_main",
+      "title": "【占位】查明野地的异动",
+      "steps": [
+        {
+          "order": 1,
+          "description": "与村长对话，接下任务",
+          "requireFlag": "",
+          "setFlag": "accepted_main"
+        },
+        {
+          "order": 2,
+          "description": "在野地打赢守林人",
+          "requireFlag": "accepted_main",
+          "setFlag": "beat_guard"
+        },
+        {
+          "order": 3,
+          "description": "击败 Boss，走到结局",
+          "requireFlag": "beat_guard",
+          "setFlag": "beat_boss"
+        }
+      ],
+      "endFlag": "beat_boss"
+    }
+  ]
+}

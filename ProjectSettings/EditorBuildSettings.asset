@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/_Project/Scenes/Screens/MainMenu.unity
+    guid: 0f639df2bc341ce408b68c709513a073
+  - enabled: 1
+    path: Assets/_Project/Scenes/Maps/Town.unity
+    guid: 3408d6361bd8b934d92ef28907d4c53d
+  - enabled: 1
+    path: Assets/_Project/Scenes/Battle/Battle.unity
+    guid: 87d65fc7695cc9b44ba1faa4e4d91fdd
+  - enabled: 1
+    path: Assets/_Project/Scenes/Screens/Ending.unity
+    guid: d7ed371ce6e4a3c46b34e9471a6d63ae
+  - enabled: 1
+    path: Assets/_Project/Scenes/Maps/NorthGateSanctum/NorthGate_Sanctum.unity
+    guid: 48880eee6f6a8f745a4fc09c6afa9bb0
+  m_configObjects: {}

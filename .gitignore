@@ -16,6 +16,4 @@
 *.log
 /hdrp-material-audit.txt
 /verification/*
-!/verification/20261208-FullMap-Changes.md
 !/verification/20261209-cleanup-audit.json
-!/verification/20261209-Unity-Technical-Notes.md

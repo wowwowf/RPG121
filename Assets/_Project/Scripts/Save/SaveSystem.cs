@@ -14,7 +14,13 @@ namespace RPG.Save
     {
         private static string FilePath
         {
-            get { return Path.Combine(Application.persistentDataPath, "save.json"); }
+                        get
+            {
+                string testPath = System.Environment.GetEnvironmentVariable("HUANZHOU_QA_SAVE_PATH");
+                return string.IsNullOrEmpty(testPath)
+                    ? Path.Combine(Application.persistentDataPath, "save.json")
+                    : testPath;
+            }
         }
 
         public static bool Exists()
@@ -27,17 +33,39 @@ namespace RPG.Save
             return FilePath;
         }
 
-        public static void Save(RPG.Core.SaveData data)
+        public static bool Save(RPG.Core.SaveData data)
         {
-            if (data == null) return;
+            if (data == null) return false;
+            string path = FilePath;
+            string pending = path + ".tmp";
             try
             {
-                File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));
-                Debug.Log("[Save] 已写入 " + FilePath);
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(pending, JsonUtility.ToJson(data, true));
+                if (File.Exists(path)) ReplaceCheckpoint(pending, path);
+                else File.Move(pending, path);
+                return true;
             }
             catch (Exception e)
             {
                 Debug.LogError("[Save] 写入失败：" + e.Message);
+                return false;
+            }
+        }
+
+        private static void ReplaceCheckpoint(string pending, string path)
+        {
+            for (int attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    File.Replace(pending, path, null);
+                    return;
+                }
+                catch (IOException) when (attempt < 3)
+                {
+                    System.Threading.Thread.Sleep(35 * (attempt + 1));
+                }
             }
         }
 
@@ -46,7 +74,10 @@ namespace RPG.Save
             if (!Exists()) return null;
             try
             {
-                return JsonUtility.FromJson<RPG.Core.SaveData>(File.ReadAllText(FilePath));
+                using var stream = new FileStream(FilePath, FileMode.Open, FileAccess.Read,
+                    FileShare.ReadWrite | FileShare.Delete);
+                using var reader = new StreamReader(stream);
+                return JsonUtility.FromJson<RPG.Core.SaveData>(reader.ReadToEnd());
             }
             catch (Exception e)
             {

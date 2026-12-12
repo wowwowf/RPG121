@@ -320,19 +320,19 @@ MonoBehaviour:
   interCascadeBorders: 1
   maxShadowDistance:
     m_OverrideState: 1
-    m_Value: 110
+    m_Value: 55
   directionalTransmissionMultiplier:
     m_OverrideState: 1
     m_Value: 1
   cascadeShadowSplitCount:
     m_OverrideState: 1
-    m_Value: 4
+    m_Value: 3
   cascadeShadowSplit0:
     m_OverrideState: 1
-    m_Value: 0.075
+    m_Value: 0.11
   cascadeShadowSplit1:
     m_OverrideState: 1
-    m_Value: 0.2
+    m_Value: 0.32
   cascadeShadowSplit2:
     m_OverrideState: 1
     m_Value: 0.44

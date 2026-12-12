@@ -22,6 +22,7 @@ namespace RPG.UI
             if (continueButton != null) continueButton.onClick.AddListener(OnContinue);
             if (quitButton != null) quitButton.onClick.AddListener(OnQuit);
 
+            if (GameManager.I != null) GameManager.I.RefreshSaveAvailability();
             bool hasSave = GameManager.I != null && GameManager.I.HasSave;
             if (continueButton != null) continueButton.interactable = hasSave;
 

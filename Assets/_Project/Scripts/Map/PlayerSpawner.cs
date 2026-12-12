@@ -3,34 +3,46 @@ using RPG.Core;
 
 namespace RPG.Map
 {
-    /// <summary>
-    /// 读档回到地图时，把玩家放到存档里的坐标。
-    /// 挂法：挂在 Town / Field 场景里任意一个空物体上，player 拖玩家 Capsule。
-    /// 新游戏时 hasPos = false，玩家留在场景里摆好的出生点，不会被移到 (0,0,0)。
-    /// </summary>
     public class PlayerSpawner : MonoBehaviour
     {
         public Transform player;
+        public Transform portalArrival;
+        public Transform[] additionalArrivals;
 
         private void Start()
         {
-            if (player == null)
+            if (!player || !GameManager.I) return;
+            var session = GameManager.I;
+            var save = session.Save;
+            if (save.sceneName == gameObject.scene.name)
             {
-                Debug.LogError("[Spawn] 没拖 player 引用");
-                return;
+                var arrival = FindArrival(save.arrivalId);
+                if (arrival)
+                    Place(arrival.position, arrival.eulerAngles.y);
+                else if (save.hasPos && float.IsFinite(save.px) && float.IsFinite(save.py) &&
+                         float.IsFinite(save.pz) && float.IsFinite(save.facing))
+                    Place(new Vector3(save.px, save.py, save.pz), save.facing);
             }
-            if (GameManager.I == null) return;
+            session.FinishArrival(player);
+        }
 
-            SaveData s = GameManager.I.Save;
-            if (!s.hasPos) return;
+        private Transform FindArrival(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (portalArrival && portalArrival.name == id) return portalArrival;
+            if (additionalArrivals != null)
+                foreach (var arrival in additionalArrivals)
+                    if (arrival && arrival.name == id) return arrival;
+            return null;
+        }
 
-            CharacterController cc = player.GetComponent<CharacterController>();
-            if (cc != null) cc.enabled = false;   // 直接改 transform 时先关掉，避免被顶回去
-
-            player.position = new Vector3(s.px, s.py, s.pz);
-
-            if (cc != null) cc.enabled = true;
-            Debug.Log("[Spawn] 已恢复到 " + player.position);
+        private void Place(Vector3 position, float yaw)
+        {
+            var controller = player.GetComponent<CharacterController>();
+            bool wasEnabled = controller && controller.enabled;
+            if (wasEnabled) controller.enabled = false;
+            player.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
+            if (wasEnabled) controller.enabled = true;
         }
     }
 }

@@ -22,20 +22,11 @@ namespace RPG.Core
 
             if (Input.GetKeyDown(saveKey))
             {
-                GameManager.I.Save.sceneName = SceneManager.GetActiveScene().name;
-                Transform player = FindPlayer();
-                if (player != null)
-                {
-                    GameManager.I.Save.px = player.position.x;
-                    GameManager.I.Save.py = player.position.y;
-                    GameManager.I.Save.pz = player.position.z;
-                    GameManager.I.Save.hasPos = true;
-                }
-                GameManager.I.SaveNow();
-                Debug.Log("[Debug] 已存档 → " + RPG.Save.SaveSystem.DebugPath());
+                if (GameManager.I.SavePlayerCheckpoint(FindPlayer()))
+                    Debug.Log("[Save] 已保存当前进度");
             }
 
-            if (Input.GetKeyDown(wipeKey))
+            if (Application.isEditor && Input.GetKeyDown(wipeKey))
             {
                 RPG.Save.SaveSystem.Delete();
                 GameManager.I.NotifySaveDeleted();

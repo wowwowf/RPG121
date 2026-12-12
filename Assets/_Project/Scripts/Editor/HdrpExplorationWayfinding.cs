@@ -21,4 +21,37 @@ public static class HdrpExplorationWayfinding {
    lamp.transform.position+=delta;Debug.Log("NORTH ACCESS relocated existing wayfinding lantern "+new Vector3(x,y,z));}}
  EditorSceneManager.MarkSceneDirty(s);EditorSceneManager.SaveScene(s);AssetDatabase.SaveAssets();EditorApplication.Exit(0);
  }
+ public static void RefineVisibleEntrances()
+ {
+     var scene = EditorSceneManager.OpenScene(Scene);
+     var terrain = Terrain.activeTerrain;
+     const string groupName = "Exploration approach embedded edge stones";
+     if (GameObject.Find(groupName))
+         throw new System.InvalidOperationException("Entrance edge details already exist.");
+     var root = new GameObject(groupName);
+     var placements = new[]
+     {
+         (133.1f, 53.8f, .27f), (134.9f, 53.5f, .36f), (137.0f, 54.4f, .23f),
+         (135.1f, 46.6f, .22f), (137.6f, 46.9f, .38f),
+         (122.3f, 202.9f, .32f), (120.8f, 202.7f, .49f), (119.4f, 203.4f, .30f)
+     };
+     Physics.SyncTransforms();
+     for (int index = 0; index < placements.Length; index++)
+     {
+         var (x, z, height) = placements[index];
+         float y = HdrpSouthGroundPass.Surface(terrain, x, z);
+         if (Physics.CheckSphere(new Vector3(x, y + .38f, z), .22f, ~0, QueryTriggerInteraction.Ignore))
+             continue;
+         string model = $"Assets/_Project/Scenes/Maps/NorthGateSanctum/Scans/rock_moss_set_01_{index % 6}.fbx";
+         HdrpSouthGroundPass.Place(root.transform, terrain, model, "002_NorthGate_Scanned ruin assets",
+             x, z, height, 37f + index * 53f);
+     }
+     if (root.transform.childCount == 0)
+         throw new System.InvalidOperationException("No valid placements.");
+     foreach (var renderer in root.GetComponentsInChildren<MeshRenderer>())
+         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+     EditorSceneManager.MarkSceneDirty(scene);
+     if (!EditorSceneManager.SaveScene(scene))
+         throw new System.IO.IOException("Failed to save entrance details.");
+ }
 }

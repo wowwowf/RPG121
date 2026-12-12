@@ -34,13 +34,14 @@ namespace RPG.Core
             }
             I = this;
             DontDestroyOnLoad(gameObject);
+            gameObject.AddComponent<CheckpointMenu>();
 
             Dialogues = LoadJson<DialogueFile>("Data/Dialogues/dialogues");
             Quests = LoadJson<QuestFile>("Data/Quests/quests");
             Battles = LoadJson<BattleFile>("Data/Battle/battles");
             Skills = LoadJson<SkillFile>("Data/Battle/skills");
 
-            HasSave = SaveSystem.Exists();
+            RefreshSaveAvailability();
             Debug.Log("[Game] 数据加载完成，存档存在 = " + HasSave);
         }
 
@@ -82,8 +83,8 @@ namespace RPG.Core
 
         public void StartNewGame()
         {
-            Save = new SaveData { sceneName = SceneLoader.NorthGate };
-            SaveSystem.Delete();
+            Save = new SaveData { sceneName = SceneLoader.BorrowSpring };
+            checkpointOnArrival = true;
             HasSave = false;
             PendingBattleId = "field_guard";
             SceneLoader.Go(Save.sceneName);
@@ -92,10 +93,10 @@ namespace RPG.Core
         public void ContinueGame()
         {
             SaveData loaded = SaveSystem.Load();
-            if (loaded == null)
+            if (!IsPlayableSave(loaded))
             {
-                Debug.LogWarning("[Game] 没有可用的存档，改为新游戏");
-                StartNewGame();
+                Debug.LogWarning("[Game] 没有可用的存档");
+                HasSave = false;
                 return;
             }
             Save = loaded;
@@ -106,10 +107,58 @@ namespace RPG.Core
             SceneLoader.Go(string.IsNullOrEmpty(Save.sceneName) ? SceneLoader.Town : Save.sceneName);
         }
 
-        public void SaveNow()
+        private bool checkpointOnArrival;
+        public bool InTransit { get; private set; }
+
+        private static bool IsPlayableSave(SaveData data)
         {
-            SaveSystem.Save(Save);
+            return data != null && data.sceneName != SceneLoader.MainMenu &&
+                   data.sceneName != SceneLoader.Battle && SceneLoader.CanLoad(data.sceneName);
+        }
+
+        public void RefreshSaveAvailability()
+        {
+            HasSave = IsPlayableSave(SaveSystem.Load());
+        }
+
+        public bool Travel(string sceneName, string arrivalId)
+        {
+            if (InTransit || !SceneLoader.CanLoad(sceneName)) return false;
+            InTransit = true;
+            Save.sceneName = sceneName;
+            Save.hasPos = false;
+            Save.arrivalId = arrivalId;
+            checkpointOnArrival = true;
+            SceneLoader.Go(sceneName);
+            return true;
+        }
+
+        public void FinishArrival(Transform player)
+        {
+            InTransit = false;
+            if (!checkpointOnArrival) return;
+            checkpointOnArrival = false;
+            SavePlayerCheckpoint(player);
+        }
+
+        public bool SavePlayerCheckpoint(Transform player)
+        {
+            if (!player || InTransit) return false;
+            Save.sceneName = player.gameObject.scene.name;
+            Save.arrivalId = null;
+            Save.hasPos = true;
+            Save.px = player.position.x;
+            Save.py = player.position.y;
+            Save.pz = player.position.z;
+            Save.facing = player.eulerAngles.y;
+            return SaveNow();
+        }
+
+        public bool SaveNow()
+        {
+            if (!SaveSystem.Save(Save)) return false;
             HasSave = true;
+            return true;
         }
 
         /// <summary>供调试快捷键用：手动删档后同步状态。</summary>

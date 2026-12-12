@@ -20,7 +20,7 @@ public static class SanctumEntry {
    var terrain=Terrain.activeTerrain;
    var player=GameObject.Find("TestPlayer");
    player.tag="Player";
-   Vector3 spawn=new Vector3(128,0,177);
+   Vector3 spawn=new Vector3(128,0,32);
    spawn.y=terrain.SampleHeight(spawn)+terrain.transform.position.y+1.04f;
    player.transform.position=spawn;
    var marker=GameObject.Find("PlayerSpawn");if(marker)marker.transform.position=spawn;
@@ -57,7 +57,7 @@ public static class SanctumEntry {
     if(!Application.persistentDataPath.Contains("NorthGateEntryQA"))throw new Exception("Shared save directory");
     UnityEngine.Object.FindAnyObjectByType<MainMenuUI>().newGameButton.onClick.Invoke();SessionState.SetInt("GateEntryTest",2);earliest=Time.frameCount+10;
    }else if(step==2&&name==SceneLoader.NorthGate){
-    var p=GameObject.FindWithTag("Player");if(!GameManager.I||Mathf.Abs(p.transform.position.z-177)>1)throw new Exception("Entered forest without session or wrong spawn");
+    var p=GameObject.FindWithTag("Player");if(!GameManager.I||Mathf.Abs(p.transform.position.z-32)>1)throw new Exception("Entered forest without session or wrong spawn");
     Debug.Log("VERIFIED MENU -> FOREST "+p.transform.position);
     var cc=p.GetComponent<CharacterController>();cc.enabled=false;p.transform.position=new Vector3(128,Terrain.activeTerrain.SampleHeight(new Vector3(128,0,223.1f))+1.04f,223.1f);cc.enabled=true;
     cc.Move(Vector3.forward*1.4f);SessionState.SetInt("GateEntryTest",3);

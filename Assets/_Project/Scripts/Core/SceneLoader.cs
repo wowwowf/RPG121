@@ -11,16 +11,22 @@ namespace RPG.Core
     public static class SceneLoader
     {
         public const string MainMenu = "MainMenu";
+        public const string BorrowSpring = "BorrowSpring";
         public const string Town = "Town";
         public const string NorthGate = "NorthGate_Sanctum";
         public const string Battle = "Battle";
         public const string Ending = "Ending";
 
+        public static bool CanLoad(string sceneName)
+        {
+            return !string.IsNullOrWhiteSpace(sceneName) && Application.CanStreamedLevelBeLoaded(sceneName);
+        }
+
         public static void Go(string sceneName)
         {
-            if (string.IsNullOrEmpty(sceneName))
+            if (!CanLoad(sceneName))
             {
-                Debug.LogError("[Scene] 场景名为空");
+                Debug.LogError("[Scene] 无法加载场景：" + sceneName);
                 return;
             }
             Time.timeScale = 1f;

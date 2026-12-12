@@ -122,6 +122,8 @@ namespace RPG.Core
         public float px;
         public float py;
         public float pz;
+        public float facing;
+        public string arrivalId;
 
         public int level = 1;
         public int exp = 0;

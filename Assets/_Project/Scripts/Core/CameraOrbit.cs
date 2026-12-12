@@ -12,10 +12,10 @@ namespace RPG.Core
     {
         [Header("跟随目标")]
         [SerializeField] private Transform target;
-        [SerializeField] private Vector3 pivotOffset = new Vector3(0f, 1.35f, 0f);  // 角色根在脚下，所以这里填的是离地高度：1.35 ≈ 胸口
+        [SerializeField] private Vector3 pivotOffset = new Vector3(0f, 0.43f, 0f);
 
         [Header("距离")]
-        [SerializeField] private float distance = 4.5f;
+        [SerializeField] private float distance = 2.85f;
         [SerializeField] private float minDistance = 1.2f;
         [SerializeField] private float maxDistance = 9f;
 
@@ -38,7 +38,7 @@ namespace RPG.Core
 
         private float yaw;
         [SerializeField, Tooltip("Starting pitch in degrees. Mouse input takes over after startup.")]
-        private float pitch = 14f;
+        private float pitch = 8f;
 
         private void Start()
         {
@@ -50,19 +50,6 @@ namespace RPG.Core
 
             yaw = transform.eulerAngles.y;   // 沿用场景里摆好的水平朝向，开局不会突然甩镜头
 
-            // 自愈：场景里存下来的支点/俯角可能已经被写成坏值（俯角为负=从下往上看，
-            // 镜头会沉到膝盖高度，画面全是草丛）。这里启动时纠正一次，不用重载场景也能恢复。
-            if (pivotOffset.y < 0.9f)
-            {
-                Debug.LogWarning($"[CameraOrbit] pivotOffset.y={pivotOffset.y:F2} 太低，已抬到 1.35（角色胸口）。场景里存的是旧值，重载场景后会保存正确值。");
-                pivotOffset = new Vector3(pivotOffset.x, 1.35f, pivotOffset.z);
-            }
-            if (pitch < 0f)
-            {
-                Debug.LogWarning($"[CameraOrbit] pitch={pitch:F1} 为负（镜头从下往上看），已改成 14。");
-                pitch = 14f;
-            }
-
             if (lockCursor) SetCursorLocked(true);
         }
 
@@ -71,25 +58,11 @@ namespace RPG.Core
         /// </summary>
         private void LateUpdate()
         {
-            UpdateCursor();
+            if (!scriptedOrbit)
+                ReadOrbitInput();
 
-            if (target == null) return;
-
-            // 光标被 Esc 松开时不要再转镜头，否则放开鼠标后画面还在乱转
-            bool cursorFree = lockCursor && Cursor.lockState != CursorLockMode.Locked;
-            bool looking = !cursorFree && (!holdToLook || Input.GetMouseButton(1));
-
-            if (looking)
-            {
-                float mouseY = Input.GetAxis("Mouse Y") * (invertY ? -1f : 1f);
-                yaw += Input.GetAxis("Mouse X") * sensitivity;
-                pitch -= mouseY * sensitivity;
-                pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
-            }
-
-            float scroll = Input.GetAxis("Mouse ScrollWheel");
-            if (Mathf.Abs(scroll) > 0.001f)
-                distance = Mathf.Clamp(distance - scroll * 3f, minDistance, maxDistance);
+            if (target == null)
+                return;
 
             // 环绕中心：玩家位置 + 抬高
             Vector3 pivot = target.position + pivotOffset;
@@ -128,7 +101,8 @@ namespace RPG.Core
             if (floor > float.NegativeInfinity && desired.y < floor + minCameraHeight)
                 desired.y = floor + minCameraHeight;
 
-            transform.position = Vector3.Lerp(transform.position, desired, followSmooth * Time.deltaTime);
+            float blend = loggedPose ? 1f - Mathf.Exp(-followSmooth * Time.deltaTime) : 1f;
+            transform.position = Vector3.Lerp(transform.position, desired, blend);
             transform.rotation = rot;
 
             if (!loggedPose)
@@ -136,6 +110,39 @@ namespace RPG.Core
                 loggedPose = true;
                 Debug.Log($"[CameraOrbit] pose cam={transform.position:F2} pivot={pivot:F2} pitch={pitch:F0} dist={finalDistance:F2} 离地={transform.position.y - pivot.y + pivotOffset.y:F2}");
             }
+        }
+
+        private bool scriptedOrbit;
+
+        internal void SetScriptedOrbit(float heading, float elevation)
+        {
+            scriptedOrbit = true;
+            yaw = heading;
+            pitch = Mathf.Clamp(elevation, minPitch, maxPitch);
+        }
+
+        private void ReadOrbitInput()
+        {
+            if (CheckpointMenu.IsOpen) return;
+            UpdateCursor();
+
+
+
+            // 光标被 Esc 松开时不要再转镜头，否则放开鼠标后画面还在乱转
+            bool cursorFree = lockCursor && Cursor.lockState != CursorLockMode.Locked;
+            bool looking = !cursorFree && (!holdToLook || Input.GetMouseButton(1));
+
+            if (looking)
+            {
+                float mouseY = Input.GetAxis("Mouse Y") * (invertY ? -1f : 1f);
+                yaw += Input.GetAxis("Mouse X") * sensitivity;
+                pitch -= mouseY * sensitivity;
+                pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+            }
+
+            float scroll = Input.GetAxis("Mouse ScrollWheel");
+            if (Mathf.Abs(scroll) > 0.001f)
+                distance = Mathf.Clamp(distance - scroll * 3f, minDistance, maxDistance);
         }
 
         private readonly RaycastHit[] groundHits = new RaycastHit[8];

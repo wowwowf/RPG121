@@ -20,4 +20,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Maps/NorthGateSanctum/NorthGate_Sanctum.unity
     guid: 48880eee6f6a8f745a4fc09c6afa9bb0
+  - enabled: 1
+    path: Assets/_Project/Scenes/Maps/BorrowSpring/BorrowSpring.unity
+    guid: c2a72321ff7301645ae8c7db38e491d2
   m_configObjects: {}

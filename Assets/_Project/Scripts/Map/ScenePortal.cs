@@ -13,6 +13,7 @@ namespace RPG.Map
         [Tooltip("目标场景名，必须是 SceneLoader 里的常量之一：MainMenu / Town / Battle / Ending")]
         public string targetScene = "Ending";
         public bool useDestinationSpawn;
+        public string destinationArrival;
 
         private void Reset()
         {
@@ -25,8 +26,8 @@ namespace RPG.Map
             if (!other.CompareTag("Player")) return;
             if (useDestinationSpawn && GameManager.I != null)
             {
-                GameManager.I.Save.hasPos = false;
-                GameManager.I.Save.sceneName = targetScene;
+                GameManager.I.Travel(targetScene, destinationArrival);
+                return;
             }
             SceneLoader.Go(targetScene);
         }
